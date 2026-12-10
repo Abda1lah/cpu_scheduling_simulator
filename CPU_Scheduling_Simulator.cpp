@@ -266,6 +266,7 @@ int main() {
                     << setw(4) << processes[i].TAT<<"| "
                     << setw(10) << processes[i].WT << endl;
                 }
+                // Calculate Averages
                 double totalTAT = 0;
                 double totalWT = 0;
 
@@ -342,18 +343,251 @@ int main() {
                 delete[] executionOrder;
                 break;
             }
-            // case 3: {
+            case 3: {
 
-            //     stable_sort(processes, processes + n,
-            //         [](Process a, Process b) {
-            //             return a.AT < b.AT;
-            //         });
+                stable_sort(processes, processes + n,[](Process a, Process b) {
+                        return a.AT < b.AT;
+                    });
 
-            //     int currentTime = processes[0].AT;
-            //     int completedCount = 0;
-            //     vector<Segment> ganttchart;
-            //     break;
-            // }
+                int currentTime = processes[0].AT;
+                int completedCount = 0;
+                vector<Segment> ganttChart;
+                while (completedCount < n) {
+
+                    int shortestIndex = -1;
+                    // Shortest remaining time
+                    for (int i = 0; i < n; i++) {
+
+                        if (processes[i].AT <= currentTime &&
+                            processes[i].remainingTime > 0) {
+
+                            if (shortestIndex == -1 ||
+                                processes[i].remainingTime <
+                                processes[shortestIndex].remainingTime) {
+
+                                shortestIndex = i;
+                            }
+                        }
+                    }
+                    if (shortestIndex != -1) {
+
+                        int start = currentTime;
+
+                        processes[shortestIndex].remainingTime--;
+
+                        currentTime++;
+                        if (!ganttChart.empty() &&
+                            ganttChart.back().processName == processes[shortestIndex].p) {
+
+                            ganttChart.back().endTime = currentTime;
+                        }
+                        else {
+                            ganttChart.push_back({
+                            processes[shortestIndex].p,
+                            start,
+                            currentTime
+                            });
+                        }
+                        if (processes[shortestIndex].remainingTime == 0) {
+
+                            processes[shortestIndex].CT = currentTime;
+
+                            processes[shortestIndex].TAT = processes[shortestIndex].CT - processes[shortestIndex].AT;
+
+                            processes[shortestIndex].WT = processes[shortestIndex].TAT - processes[shortestIndex].BT;
+
+                            completedCount++;
+                        }
+                    }
+                }
+                cout << "\nSRTF Results:\n";
+                cout<<"=================================\n";
+                cout << left
+                << setw(10) << "Process | "
+                << setw(5) << "AT | "
+                << setw(5) << "BT | "
+                << setw(5) << "CT | "
+                << setw(6) << "TAT | "
+                << setw(10) << "WT" << endl;
+                cout<<"=================================\n";
+                for (int i = 0; i < n; i++) {
+                    cout << left
+                    << setw(8) << processes[i].p<<"| "
+                    << setw(3) << processes[i].AT<<"| "
+                    << setw(3) << processes[i].BT<<"| "
+                    << setw(3) << processes[i].CT<<"| "
+                    << setw(4) << processes[i].TAT<<"| "
+                    << setw(10) << processes[i].WT << endl;
+                }
+                double totalTAT = 0;
+                double totalWT = 0;
+
+                for (int i = 0; i < n; i++) {
+                    totalTAT += processes[i].TAT;
+                    totalWT += processes[i].WT;
+                }
+
+                cout << "\nAverage Turnaround Time = "<< totalTAT / n << endl;
+
+                cout << "Average Waiting Time = "<< totalWT / n << endl;
+                    cout << "\nGantt Chart:\n";
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    cout << "+----------";
+                }
+                cout << "+\n";
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    cout << "|    " << ganttChart[i].processName << "    ";
+                }
+                cout << "|\n";
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    cout << "+----------";
+                }
+                cout << "+\n";
+
+                cout << ganttChart[0].startTime;
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    if(ganttChart[i].endTime<10)
+                    cout << "          " << ganttChart[i].endTime;
+                    else{
+                        cout << "         " << ganttChart[i].endTime;
+                    }
+                }
+                cout << endl;
+                break;
+            }
+            case 4: {
+                stable_sort(processes, processes + n,[](Process a, Process b) {
+                        return a.AT < b.AT;
+                    });
+                    int currentTime = processes[0].AT;
+                    int completedCount = 0;
+                    int* startTime = new int[n];
+                    while (completedCount < n) {
+
+                        int highestPriorityIndex = -1;
+
+                        for (int i = 0; i < n; i++) {
+
+                            if (processes[i].AT <= currentTime &&
+                                processes[i].completed == false) {
+
+                                if (highestPriorityIndex == -1 ||
+                                    processes[i].Priority <
+                                    processes[highestPriorityIndex].Priority) {
+
+                                    highestPriorityIndex = i;
+                                }
+                            }
+                        }
+                        if (highestPriorityIndex != -1) {
+
+                            startTime[highestPriorityIndex] = currentTime;
+
+                            currentTime += processes[highestPriorityIndex].BT;
+
+                            processes[highestPriorityIndex].CT = currentTime;
+
+                            processes[highestPriorityIndex].TAT = processes[highestPriorityIndex].CT - processes[highestPriorityIndex].AT;
+
+                            processes[highestPriorityIndex].WT = processes[highestPriorityIndex].TAT - processes[highestPriorityIndex].BT;
+
+                            processes[highestPriorityIndex].completed = true;
+
+                            completedCount++;
+                        }
+                    }
+                    cout << "\nPriority Results:\n";
+                    cout<<"============================================\n";
+                    cout << left
+                    << setw(10) << "Process | "
+                    << setw(5) << "AT | "
+                    << setw(5) << "BT | "
+                    << setw(11) << "Priority | "
+                    << setw(5) << "CT | "
+                    << setw(6) << "TAT | "
+                    << setw(10) << "WT" << endl;
+                    cout<<"============================================\n";
+                    for (int i = 0; i < n; i++) {
+                        cout << left
+                        << setw(8) << processes[i].p<<"| "
+                        << setw(3) << processes[i].AT<<"| "
+                        << setw(3) << processes[i].BT<<"| "
+                        << setw(4) << right << processes[i].Priority<<setw(7)<< "| "
+                        <<left 
+                        << setw(3) << processes[i].CT<<"| "
+                        << setw(4) << processes[i].TAT<<"| "
+                        << setw(10) << processes[i].WT << endl;
+                }
+                // Calculate Averages
+                double totalTAT = 0;
+                double totalWT = 0;
+
+                for (int i = 0; i < n; i++) {
+                    totalTAT += processes[i].TAT;
+                    totalWT += processes[i].WT;
+                }
+
+                cout << "\nAverage Turnaround Time = "<< totalTAT / n << endl;
+
+                cout << "Average Waiting Time = "<< totalWT / n << endl;
+
+                // sort processes by execution order.
+                int* executionOrder = new int[n];
+
+                for (int i = 0; i < n; i++) {
+                    executionOrder[i] = i;
+                }
+
+                for (int i = 0; i < n - 1; i++) {
+                    for (int j = 0; j < n - i - 1; j++) {
+
+                        if (startTime[executionOrder[j]] >
+                            startTime[executionOrder[j + 1]]) {
+
+                            int temp = executionOrder[j];
+                            executionOrder[j] = executionOrder[j + 1];
+                            executionOrder[j + 1] = temp;
+                        }
+                    }
+                }
+                cout << "\nGantt Chart:\n";
+
+                for (int i = 0; i < n; i++) {
+                    cout << "+----------";
+                }
+                cout << "+\n";
+
+                for (int i = 0; i < n; i++) {
+                    int index = executionOrder[i];
+                    cout << "|    " << processes[index].p << "    ";
+                }
+                cout << "|\n";
+
+                for (int i = 0; i < n; i++) {
+                    cout << "+----------";
+                }
+                cout << "+\n";
+
+                cout << startTime[executionOrder[0]];
+
+                for (int i = 0; i < n; i++) {
+                    int index = executionOrder[i];
+                    if(processes[index].CT<10)
+                        cout << "          " << processes[index].CT;
+                    else
+                        cout << "         " << processes[index].CT;
+                }
+                cout << endl;
+
+                delete[] startTime;
+                delete[] executionOrder;
+
+                break;
+            }
         }
         // Free Memory
         delete[] processes;
