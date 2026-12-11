@@ -18,12 +18,13 @@ The project also helps compare scheduling algorithms based on their performance 
 
 ## Scheduling Algorithms
 
-The project will cover several CPU Scheduling Algorithms, including:
+The project includes the following CPU Scheduling Algorithms:
 
 - First Come First Served (FCFS)
 - Shortest Job First (SJF)
 - Shortest Remaining Time First (SRTF)
-- Priority Scheduling
+- Priority Scheduling (Non-Preemptive)
+- Priority Scheduling (Preemptive)
 - Round Robin (RR)
 
 *Algorithms will be implemented progressively.*

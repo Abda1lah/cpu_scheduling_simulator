@@ -43,8 +43,9 @@ int main() {
         cout << "1. FCFS\n";
         cout << "2. SJF\n";
         cout << "3. SRTF\n";
-        cout << "4. Priority\n";
-        cout << "5. Round Robin\n";
+        cout << "4. Priority (Non-Preemptive)\n";
+        cout << "5. Priority (Preemptive)\n";
+        cout << "6. Round Robin\n";
         cout << "0. Exit\n";
 
         cout << "\nEnter your choice: ";
@@ -55,7 +56,7 @@ int main() {
             break;
         }
 
-        if (choice < 1 || choice > 5) {
+        if (choice < 1 || choice > 6) {
             cout << "Invalid choice!\n";
             continue;
         }
@@ -88,7 +89,7 @@ int main() {
             processes[i].remainingTime = processes[i].BT;
 
             // Priority Input
-            if (choice == 4) {
+            if (choice == 4 || choice == 5) {
 
                 cout << "Enter Priority of "<< processes[i].p << ": ";
                 cin >> processes[i].Priority;
@@ -103,7 +104,7 @@ int main() {
         // Time Quantum Input
         int timeQuantum = 0;
 
-        if (choice == 5) {
+        if (choice == 6) {
 
             cout << "\nEnter Time Quantum: ";
             cin >> timeQuantum;
@@ -500,7 +501,7 @@ int main() {
                             completedCount++;
                         }
                     }
-                    cout << "\nPriority Results:\n";
+                    cout << "\nNon-preemptive Priority Results:\n";
                     cout<<"============================================\n";
                     cout << left
                     << setw(10) << "Process | "
@@ -585,6 +586,308 @@ int main() {
 
                 delete[] startTime;
                 delete[] executionOrder;
+
+                break;
+            }
+
+            case 5: {
+
+                stable_sort(processes, processes + n,[](Process a, Process b) {
+                        return a.AT < b.AT;
+                    });
+
+                int currentTime = processes[0].AT;
+                int completedCount = 0;
+
+                vector<Segment> ganttChart;
+
+                while (completedCount < n) {
+
+                    int highestPriorityIndex = -1;
+
+                    // Find the available process with the highest priority
+                    for (int i = 0; i < n; i++) {
+
+                        if (processes[i].AT <= currentTime &&
+                            processes[i].remainingTime > 0) {
+
+                            if (highestPriorityIndex == -1 ||
+                                processes[i].Priority <
+                                processes[highestPriorityIndex].Priority) {
+
+                                highestPriorityIndex = i;
+                            }
+                        }
+                    }
+
+                    // Execute the selected process
+                    if (highestPriorityIndex != -1) {
+
+                        int start = currentTime;
+
+                        processes[highestPriorityIndex].remainingTime--;
+
+                        currentTime++;
+
+                        // Record execution in Gantt Chart
+                        if (!ganttChart.empty() &&
+                            ganttChart.back().processName == processes[highestPriorityIndex].p) {
+
+                            ganttChart.back().endTime = currentTime;
+                        }
+                        else {
+                            ganttChart.push_back({
+                                processes[highestPriorityIndex].p,
+                                start,
+                                currentTime
+                            });
+                        }
+
+                        // Check if the process has finished
+                        if (processes[highestPriorityIndex].remainingTime == 0) {
+
+                            processes[highestPriorityIndex].CT = currentTime;
+
+                            processes[highestPriorityIndex].TAT = processes[highestPriorityIndex].CT - processes[highestPriorityIndex].AT;
+
+                            processes[highestPriorityIndex].WT = processes[highestPriorityIndex].TAT - processes[highestPriorityIndex].BT;
+
+                            completedCount++;
+                        }
+                    }
+                }
+
+                // Display Results
+                cout << "\nPreemptive Priority Results:\n";
+                    cout<<"============================================\n";
+                    cout << left
+                    << setw(10) << "Process | "
+                    << setw(5) << "AT | "
+                    << setw(5) << "BT | "
+                    << setw(11) << "Priority | "
+                    << setw(5) << "CT | "
+                    << setw(6) << "TAT | "
+                    << setw(10) << "WT" << endl;
+                    cout<<"============================================\n";
+                    for (int i = 0; i < n; i++) {
+                        cout << left
+                        << setw(8) << processes[i].p<<"| "
+                        << setw(3) << processes[i].AT<<"| "
+                        << setw(3) << processes[i].BT<<"| "
+                        << setw(4) << right << processes[i].Priority<<setw(7)<< "| "
+                        <<left 
+                        << setw(3) << processes[i].CT<<"| "
+                        << setw(4) << processes[i].TAT<<"| "
+                        << setw(10) << processes[i].WT << endl;
+                }
+
+                // Calculate Averages
+                double totalTAT = 0;
+                double totalWT = 0;
+
+                for (int i = 0; i < n; i++) {
+                    totalTAT += processes[i].TAT;
+                    totalWT += processes[i].WT;
+                }
+
+                cout << "\nAverage Turnaround Time = "
+                    << totalTAT / n << endl;
+
+                cout << "Average Waiting Time = "
+                    << totalWT / n << endl;
+
+                // Display Gantt Chart
+                cout << "\nGantt Chart:\n";
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    cout << "+----------";
+                }
+                cout << "+\n";
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    cout << "|    " << ganttChart[i].processName << "    ";
+                }
+                cout << "|\n";
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    cout << "+----------";
+                }
+                cout << "+\n";
+
+                cout << ganttChart[0].startTime;
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    if(ganttChart[i].endTime<10)
+                        cout << "          " << ganttChart[i].endTime;
+                    else 
+                        cout << "         " << ganttChart[i].endTime;
+                }
+                cout << endl;
+
+                break;
+            }
+
+            case 6: {
+
+                stable_sort(processes, processes + n,[](Process a, Process b) {
+                        return a.AT < b.AT;
+                    });
+
+                int currentTime = processes[0].AT;
+                int completedCount = 0;
+
+                vector<Segment> ganttChart;
+                vector<int> readyQueue;
+
+                int front = 0;
+
+                // Add the first available process
+                readyQueue.push_back(0);
+
+                processes[0].completed = true;
+
+                while (completedCount < n) {
+
+                    // Check if the ready queue is empty
+                    if (front == readyQueue.size()) {
+
+                        for (int i = 0; i < n; i++) {
+                            if (processes[i].remainingTime > 0 &&
+                                processes[i].completed == false) {
+
+                                readyQueue.push_back(i);
+                                processes[i].completed = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    int currentIndex = readyQueue[front];
+                    front++;
+
+                    int start = currentTime;
+
+                    int executionTime;
+
+                    if (processes[currentIndex].remainingTime > timeQuantum) {
+                        executionTime = timeQuantum;
+                    }
+                    else {
+                        executionTime = processes[currentIndex].remainingTime;
+                    }
+
+                    processes[currentIndex].remainingTime -= executionTime;
+
+                    currentTime += executionTime;
+
+                    // Record execution in Gantt Chart
+                    if (!ganttChart.empty() &&
+                        ganttChart.back().processName == processes[currentIndex].p) {
+
+                        ganttChart.back().endTime = currentTime;
+                    }
+                    else {
+                        ganttChart.push_back({
+                            processes[currentIndex].p,
+                            start,
+                            currentTime
+                        });
+                    }
+
+                    // Add newly arrived processes to the ready queue
+                    for (int i = 0; i < n; i++) {
+
+                        if (processes[i].AT > start &&
+                            processes[i].AT <= currentTime &&
+                            processes[i].remainingTime > 0 &&
+                            processes[i].completed == false) {
+
+                            readyQueue.push_back(i);
+                            processes[i].completed = true;
+                        }
+                    }
+
+                    // Check if the current process has finished
+                    if (processes[currentIndex].remainingTime == 0) {
+
+                        processes[currentIndex].CT = currentTime;
+
+                        processes[currentIndex].TAT = processes[currentIndex].CT - processes[currentIndex].AT;
+
+                        processes[currentIndex].WT = processes[currentIndex].TAT - processes[currentIndex].BT;
+
+                        completedCount++;
+                    }
+                    else {
+
+                        // Add the process again at the end of the queue
+                        readyQueue.push_back(currentIndex);
+                    }
+                }
+
+                // Display Results
+                cout << "\nRound Robin Results:\n";
+                cout<<"=================================\n";
+                cout << left
+                << setw(10) << "Process | "
+                << setw(5) << "AT | "
+                << setw(5) << "BT | "
+                << setw(5) << "CT | "
+                << setw(6) << "TAT | "
+                << setw(10) << "WT" << endl;
+                cout<<"=================================\n";
+                for (int i = 0; i < n; i++) {
+                    cout << left
+                    << setw(8) << processes[i].p<<"| "
+                    << setw(3) << processes[i].AT<<"| "
+                    << setw(3) << processes[i].BT<<"| "
+                    << setw(3) << processes[i].CT<<"| "
+                    << setw(4) << processes[i].TAT<<"| "
+                    << setw(10) << processes[i].WT << endl;
+                }
+
+                // Calculate Averages
+                double totalTAT = 0;
+                double totalWT = 0;
+
+                for (int i = 0; i < n; i++) {
+                    totalTAT += processes[i].TAT;
+                    totalWT += processes[i].WT;
+                }
+
+                cout << "\nAverage Turnaround Time = "
+                    << totalTAT / n << endl;
+
+                cout << "Average Waiting Time = "
+                    << totalWT / n << endl;
+
+                // Display Gantt Chart
+                cout << "\nGantt Chart:\n";
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    cout << "+----------";
+                }
+                cout << "+\n";
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    cout << "|    " << ganttChart[i].processName << "    ";
+                }
+                cout << "|\n";
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    cout << "+----------";
+                }
+                cout << "+\n";
+
+                cout << ganttChart[0].startTime;
+
+                for (int i = 0; i < ganttChart.size(); i++) {
+                    if(ganttChart[i].endTime <10)
+                        cout << "          " << ganttChart[i].endTime;
+                    else
+                        cout << "         " << ganttChart[i].endTime;
+                }
+                cout << endl;
 
                 break;
             }
