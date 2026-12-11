@@ -1,12 +1,14 @@
 # CPU Scheduling Simulator
 
-A C++ console-based project that simulates CPU Scheduling Algorithms as part of our Operating Systems course.
+A C++ project that simulates CPU Scheduling Algorithms as part of our Operating Systems course.
+
+The project provides two implementations: a Console-based version and a Graphical User Interface (GUI) version developed using Qt.
 
 ## About The Project
 
 The CPU Scheduling Simulator aims to demonstrate how different CPU scheduling algorithms work and how they manage processes in an operating system.
 
-The project also helps compare scheduling algorithms based on their performance and scheduling metrics.
+It also helps compare scheduling algorithms based on their performance and scheduling metrics through a visual representation of process execution.
 
 ## Project Objectives
 
@@ -27,37 +29,49 @@ The project includes the following CPU Scheduling Algorithms:
 - Priority Scheduling (Preemptive)
 - Round Robin (RR)
 
-*Algorithms will be implemented progressively.*
+## Project Versions
+
+The project contains two separate versions:
+
+- **Console Version:** A command-line implementation of the CPU Scheduling Simulator.
+- **Qt GUI Version:** A graphical implementation with a user-friendly interface and Gantt Chart visualization.
 
 ## Technologies Used
 
 - C++
 - Object-Oriented Programming (OOP)
 - Standard Template Library (STL)
+- Qt 6 Framework
+- CMake
 
 ## Project Features
 
 - Process management.
+- Multiple CPU scheduling algorithms.
 - Scheduling calculations.
 - Waiting Time (WT).
 - Turnaround Time (TAT).
 - Completion Time (CT).
 - Gantt Chart representation.
 - Average Waiting Time and Turnaround Time.
+- Graphical visualization using Qt.
 
+## Project Structure
 
-## Future Improvements
-
-- Develop a Graphical User Interface (GUI).
-- Improve the visualization of the Gantt Chart.
-- Add more scheduling algorithms.
-- Provide a user-friendly interface for comparing algorithms.
+```text
+cpu_scheduling_simulator/
+│
+├── Console-Version/
+│
+├── Qt-GUI-Version/
+│
+├── README.md
+└── .gitignore
+```
 
 ## Project Status
 
-🚧 Work in Progress
-
-This project is currently under development. More algorithms and features will be added.
+The project includes both Console and GUI implementations and is developed as part of our Operating Systems course.
 
 ---
 
